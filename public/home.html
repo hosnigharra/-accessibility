@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מפת נגישות</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #f5f5f5;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.high-contrast {
+      background-color: #000 !important;
+      color: #fff !important;
+    }
+
+    .hero {
+      background: url('https://www.tlinteractive.co.il/wp-content/uploads/2019/06/web-accessibility_cover.jpg') no-repeat center center fixed;
+      background-size: cover;
+      height: 350px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-shadow: 1px 1px 4px #000;
+    }
+
+    .hero h1 {
+      font-size: 2.8em;
+      margin: 0;
+    }
+
+    .header-bar {
+      background-color: #00796b;
+      color: white;
+      text-align: center;
+      padding: 1.2em 0;
+      position: relative;
+    }
+
+    .sub-header {
+      font-size: 1.2em;
+      color: #e0f2f1;
+      margin-top: -10px;
+    }
+
+    .contrast-toggle {
+      position: absolute;
+      left: 20px;
+      top: 20px;
+      background-color: #ffeb3b;
+      color: #000;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9em;
+    }
+
+    .controls {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .controls button {
+      padding: 10px 20px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+      transition: background-color 0.3s;
+    }
+
+    .controls button:hover {
+      background-color: #004d40;
+    }
+
+    .cards-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 30px;
+      padding: 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 280px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.high-contrast .card {
+      background-color: #000;
+      color: #fff;
+      border: 1px solid #fff;
+    }
+
+    .card h3 {
+      color: #00695c;
+      margin-bottom: 10px;
+    }
+
+    body.high-contrast .card h3 {
+      color: #ffeb3b;
+    }
+
+    .card p {
+      font-size: 1em;
+      color: #333;
+    }
+
+    body.high-contrast .card p {
+      color: #fff;
+    }
+
+    .card button {
+      margin-top: 15px;
+      background-color: #00695c;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+      transition: background-color 0.3s;
+    }
+
+    body.high-contrast .card button {
+      background-color: #ffeb3b;
+      color: #000;
+    }
+
+    .card button:hover {
+      background-color: #004d40;
+    }
+
+    body.high-contrast .card button:hover {
+      background-color: #fff700;
+    }
+  </style>
+</head>
+<body>
+  <div class="header-bar">
+    <h1>ברוכים הבאים למפת הנגישות</h1>
+    <p class="sub-header">ביחד יוצרים עולם נגיש יותר</p>
+    <button class="contrast-toggle" onclick="toggleContrast()">מצב ניגודיות גבוהה</button>
+  </div>
+
+  <div class="controls">
+    <button onclick="increaseFontSize()">הגדל גופן</button>
+    <button onclick="decreaseFontSize()">הקטן גופן</button>
+  </div>
+
+  <div class="hero">
+    
+  </div>
+
+  <div class="cards-container">
+    <div class="card">
+      <h3>אודות המיזם</h3>
+      <p>מידע על מטרות האתר, הצוות ואיך אפשר לעזור.</p>
+      <button onclick="location.href='about.html'">למידע נוסף</button>
+    </div>
+
+    <div class="card">
+      <h3>הוסף מקום חדש</h3>
+      <p>מצאת מקום נגיש שלא קיים במאגר? הוסף אותו כאן.</p>
+      <button onclick="location.href='index.html'">הוספה</button>
+    </div>
+
+    <div class="card">
+      <h3>הצג מקומות נגישים</h3>
+      <p>צפה בכל המקומות הקיימים כולל חוות דעת וביקורות.</p>
+      <button onclick="location.href='places.html'">כניסה</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleContrast() {
+      document.body.classList.toggle('high-contrast');
+      const isHigh = document.body.classList.contains('high-contrast');
+      localStorage.setItem('highContrastEnabled', isHigh);
+    }
+
+    // החזרת המצב מהאחסון המקומי
+    window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('highContrastEnabled') === 'true') {
+        document.body.classList.add('high-contrast');
+      }
+    });
+
+    function increaseFontSize() {
+      document.body.style.fontSize = "18px"; // הגדלת גופן
+    }
+
+    function decreaseFontSize() {
+      document.body.style.fontSize = "14px"; // הקטנת גופן
+    }
+  </script>
+</body>
+</html>

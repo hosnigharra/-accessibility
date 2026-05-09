@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8">
+  <title>הוספת מקום חדש</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      direction: rtl;
+      background: linear-gradient(to right, #e0f7fa, #fce4ec);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    header {
+      background-color: #00796b;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* כפתור נוגדיות צבעים בצד ימין למעלה */
+    .contrast-button {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: #ffffff;
+      color: #00796b;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s;
+    }
+
+    .contrast-button:hover {
+      background-color: #004d40;
+      color: white;
+    }
+
+    .controls {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .controls button {
+      padding: 10px 20px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+      transition: background-color 0.3s;
+    }
+
+    .controls button:hover {
+      background-color: #004d40;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h2 {
+      color: #00796b;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    .checkbox-group {
+      margin-top: 20px;
+    }
+
+    .checkbox-group label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: normal;
+    }
+
+    button,
+    .link-button {
+      margin-top: 25px;
+      padding: 12px 24px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      transition: background-color 0.2s;
+    }
+
+    button:hover,
+    .link-button:hover {
+      background-color: #004d40;
+    }
+
+    footer {
+      text-align: center;
+      padding: 10px;
+      background: #eeeeee;
+      font-size: 14px;
+    }
+
+    /* נוגדיות צבעים */
+    .high-contrast {
+      background: #121212;
+      color: #e0e0e0;
+    }
+
+    .high-contrast header {
+      background-color: #ffffff;
+      color: #121212;
+    }
+
+    .high-contrast .card {
+      background: #333333;
+      color: #e0e0e0;
+    }
+
+    .high-contrast a {
+      color: #ffeb3b;
+    }
+
+    .high-contrast footer {
+      background: #333333;
+      color: #e0e0e0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>הוספת מקום נגיש</h1>
+    <!-- כפתור נוגדיות צבעים בצד ימין למעלה -->
+    <button class="contrast-button" onclick="toggleContrast()">הפעל/י נוגדיות צבעים</button>
+  </header>
+
+  <div class="controls">
+    <button onclick="increaseFontSize()">הגדל גופן</button>
+    <button onclick="decreaseFontSize()">הקטן גופן</button>
+  </div>
+
+  <main>
+    <div class="card">
+      <h2>טופס הוספת מקום חדש</h2>
+      <form id="place-form">
+        <label>שם המקום:
+          <input type="text" name="name" required />
+        </label>
+
+        <label>קטגוריה:
+          <input type="text" name="category" required />
+        </label>
+
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="wheelchair" /> נגישות לכיסא גלגלים</label>
+          <label><input type="checkbox" name="signLanguage" /> שפת סימנים</label>
+          <label><input type="checkbox" name="largeText" /> טקסט גדול</label>
+          <label><input type="checkbox" name="accessibleToilet" /> שירותים נגישים לנכים</label>
+          <label><input type="checkbox" name="elevator" /> מעלית נגישה</label>
+        </div>
+
+        <button type="submit">שלח</button>
+        <a href="places.html" class="link-button">מעבר לרשימת המקומות</a>
+      </form>
+    </div>
+  </main>
+
+  <footer></footer>
+
+  <script>
+    document.getElementById('place-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const form = e.target;
+      const data = {
+        name: form.name.value,
+        category: form.category.value,
+        accessibility: {
+          wheelchair: form.wheelchair.checked,
+          signLanguage: form.signLanguage.checked,
+          largeText: form.largeText.checked,
+          accessibleToilet: form.accessibleToilet.checked,
+          elevator: form.elevator.checked
+        }
+      };
+
+      const res = await fetch('/api/places', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        alert('המקום נוסף בהצלחה!');
+        form.reset();
+      } else {
+        alert('שגיאה בהוספת המקום.');
+      }
+    });
+
+    function toggleContrast() {
+      document.body.classList.toggle('high-contrast');
+    }
+
+    function increaseFontSize() {
+      document.body.style.fontSize = "18px"; // הגדלת גופן
+    }
+
+    function decreaseFontSize() {
+      document.body.style.fontSize = "14px"; // הקטנת גופן
+    }
+  </script>
+</body>
+</html>

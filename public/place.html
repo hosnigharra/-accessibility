@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <title>פרטי מקום</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      direction: rtl;
+      background: linear-gradient(to right, #e0f7fa, #fce4ec);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      font-size: 16px; /* בסיס להגדלה */
+    }
+
+    header {
+      background-color: #00796b;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    header button {
+      margin: 5px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #004d40;
+      color: white;
+    }
+
+    main {
+      flex: 1;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      max-width: 700px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    h2, h3 {
+      color: #00796b;
+      margin-top: 0;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      margin: 6px 0;
+    }
+
+    .back-button {
+      margin-top: 40px;
+      padding: 10px 20px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .back-button:hover {
+      background-color: #004d40;
+    }
+
+    textarea, select {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .submit-button {
+      background-color: #00796b;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .submit-button:hover {
+      background-color: #004d40;
+    }
+
+    footer {
+      text-align: center;
+      padding: 10px;
+      background: #eeeeee;
+      font-size: 14px;
+    }
+
+    .review {
+      border-top: 1px solid #ccc;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    /* מצב ניגודיות גבוהה */
+    body.high-contrast {
+      background: black !important;
+      color: yellow !important;
+    }
+
+    body.high-contrast header,
+    body.high-contrast .card,
+    body.high-contrast footer,
+    body.high-contrast .back-button,
+    body.high-contrast .submit-button {
+      background: black !important;
+      color: yellow !important;
+      border-color: yellow !important;
+    }
+
+    body.high-contrast a {
+      color: lightblue !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 tabindex="0" data-speakable>פרטי מקום נגיש</h1>
+    <button class="contrast-button" onclick="toggleContrast()">הפעל/י נוגדיות צבעים</button>
+    <button onclick="adjustFontSize(1)">הגדל טקסט</button>
+    <button onclick="adjustFontSize(-1)">הקטן טקסט</button>
+  </header>
+
+  <main>
+    <div class="card" id="place-details">טוען פרטים...</div>
+
+    <div class="card" id="add-review">
+      <h3 tabindex="0" data-speakable>הוספת חוות דעת</h3>
+      <form id="review-form">
+        <label for="rating" tabindex="0" data-speakable>דירוג נגישות:</label>
+        <select id="rating" name="rating" aria-label="דירוג נגישות" required>
+          <option value="">בחר דירוג</option>
+          <option value="1">⭐</option>
+          <option value="2">⭐⭐</option>
+          <option value="3">⭐⭐⭐</option>
+          <option value="4">⭐⭐⭐⭐</option>
+          <option value="5">⭐⭐⭐⭐⭐</option>
+        </select>
+
+        <label for="comment" tabindex="0" data-speakable>הערות:</label>
+        <textarea id="comment" name="comment" rows="3" placeholder="כתוב הערה כאן..." required></textarea>
+
+        <button type="button" onclick="startRecording()" class="submit-button" aria-label="הקלט דיבור">🎤 דבר עכשיו</button>
+        <span id="recording-status" style="margin-right: 10px; font-weight: bold;"></span>
+
+        <button type="submit" class="submit-button" tabindex="0" data-speakable>שלח חוות דעת</button>
+      </form>
+    </div>
+
+    <div class="card" id="reviews-section">
+      <h3 tabindex="0" data-speakable>חוות דעת קודמות</h3>
+      <div id="reviews">טוען...</div>
+    </div>
+
+    <button class="back-button" onclick="location.href='places.html'" tabindex="0" data-speakable>חזרה לרשימה</button>
+  </main>
+
+  <footer>
+    <div tabindex="0" data-speakable>&copy; 2025 מפת נגישות | כל הזכויות שמורות</div>
+  </footer>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'he-IL';
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function enableTabReading() {
+      document.addEventListener('focusin', (e) => {
+        const el = e.target;
+        if (el.hasAttribute('data-speakable')) {
+          const text = el.innerText || el.value || el.getAttribute('aria-label') || '';
+          if (text.trim()) {
+            speakText(text.trim());
+          }
+        }
+      });
+    }
+
+    async function loadPlaceDetails() {
+      if (!id) return;
+      try {
+        const res = await fetch(`/api/places/${id}`);
+        const place = await res.json();
+        const acc = place.accessibility || {};
+        const avgRating = place.avgRating || 'אין עדיין דירוג';
+
+        const html = `
+          <h2 tabindex="0" data-speakable>${place.name}</h2>
+          <p tabindex="0" data-speakable><strong>קטגוריה:</strong> ${place.category}</p>
+          <p tabindex="0" data-speakable><strong>דירוג נגישות:</strong> ${typeof avgRating === 'number' ? '⭐'.repeat(avgRating) : avgRating}</p>
+          <p><strong>נגישות:</strong></p>
+          <ul>
+            <li tabindex="0" data-speakable>🦽 כיסא גלגלים: ${acc.wheelchair ? '✔️' : '❌'}</li>
+            <li tabindex="0" data-speakable>🧏 שפת סימנים: ${acc.signLanguage ? '✔️' : '❌'}</li>
+            <li tabindex="0" data-speakable>🔠 טקסט גדול: ${acc.largeText ? '✔️' : '❌'}</li>
+            <li tabindex="0" data-speakable>🚻 שירותים נגישים: ${acc.accessibleToilet ? '✔️' : '❌'}</li>
+            <li tabindex="0" data-speakable>🛗 מעלית נגישה: ${acc.elevator ? '✔️' : '❌'}</li>
+          </ul>
+        `;
+        document.getElementById('place-details').innerHTML = html;
+      } catch {
+        document.getElementById('place-details').innerHTML = '<p tabindex="0" data-speakable>שגיאה בטעינת פרטי המקום.</p>';
+      }
+    }
+
+    async function loadReviews() {
+      try {
+        const res = await fetch(`/api/places/${id}/reviews`);
+        const reviews = await res.json();
+        const container = document.getElementById('reviews');
+        container.innerHTML = reviews.length
+          ? reviews.map(r => 
+              `<div class="review" tabindex="0" data-speakable>
+                <strong>דירוג:</strong> ${'⭐'.repeat(r.rating)}<br />
+                <strong>הערה:</strong> ${r.comment}
+              </div>`).join('')
+          : '<p tabindex="0" data-speakable>אין עדיין חוות דעת.</p>';
+      } catch {
+        document.getElementById('reviews').innerHTML = '<p tabindex="0" data-speakable>שגיאה בטעינת חוות הדעת.</p>';
+      }
+    }
+
+    document.getElementById('review-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rating = +document.getElementById('rating').value;
+      const comment = document.getElementById('comment').value;
+
+      try {
+        const res = await fetch(`/api/places/${id}/reviews`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rating, comment }),
+        });
+
+        if (!res.ok) throw new Error();
+        document.getElementById('review-form').reset();
+        loadReviews();
+        speakText("חוות הדעת נוספה בהצלחה");
+      } catch {
+        speakText("אירעה שגיאה בשליחת חוות הדעת");
+      }
+    });
+
+    function toggleContrast() {
+      document.body.classList.toggle('high-contrast');
+    }
+
+    function startRecording() {
+      const statusEl = document.getElementById("recording-status");
+      if (!('webkitSpeechRecognition' in window)) {
+        alert("הדפדפן שלך לא תומך בזיהוי דיבור");
+        return;
+      }
+
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = 'he-IL';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      statusEl.textContent = "מאזין...";
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        const textarea = document.getElementById('comment');
+        textarea.value += (textarea.value ? ' ' : '') + transcript;
+        statusEl.textContent = "הוקלט ✔️";
+        speakText("הטקסט הוקלט והוזן בהצלחה");
+      };
+
+      recognition.onerror = function() {
+        statusEl.textContent = "שגיאה בהקלטה";
+        speakText("אירעה שגיאה בהקלטה");
+      };
+
+      recognition.onend = function() {
+        if (statusEl.textContent === "מאזין...") {
+          statusEl.textContent = "ההקלטה הסתיימה";
+        }
+      };
+
+      recognition.start();
+    }
+
+    // 🆕 פונקציית שינוי פונט עם שמירה
+    let fontSize = parseInt(localStorage.getItem('fontSize')) || 16;
+    document.body.style.fontSize = fontSize + "px";
+
+    function adjustFontSize(change) {
+      fontSize = Math.max(10, Math.min(30, fontSize + change));
+      document.body.style.fontSize = fontSize + "px";
+      localStorage.setItem('fontSize', fontSize);
+    }
+
+    loadPlaceDetails();
+    loadReviews();
+    enableTabReading();
+  </script>
+</body>
+</html>

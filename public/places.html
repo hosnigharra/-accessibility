@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <title>רשימת מקומות נגישים</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      direction: rtl;
+      background: linear-gradient(to right, #e0f7fa, #fce4ec);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    header {
+      background-color: #00796b;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .nav-buttons {
+      position: absolute;
+      left: 20px;
+      top: 20px;
+    }
+
+    .nav-buttons button {
+      margin-left: 10px;
+      background-color: white;
+      color: #00796b;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .nav-buttons button:hover {
+      background-color: #004d40;
+      color: white;
+    }
+
+    .controls {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .controls button {
+      background-color: #ffffff;
+      color: #00796b;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s;
+      margin: 0 5px;
+    }
+
+    .controls button:hover {
+      background-color: #004d40;
+      color: white;
+    }
+
+    main {
+      flex: 1;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h2 {
+      text-align: center;
+      color: #00796b;
+      margin-top: 0;
+    }
+
+    .places-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: right;
+    }
+
+    .card h3 a {
+      color: #00796b;
+      text-decoration: none;
+    }
+
+    .card h3 a:hover {
+      text-decoration: underline;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      margin: 6px 0;
+    }
+
+    .check { color: green; }
+    .cross { color: red; }
+
+    footer {
+      text-align: center;
+      padding: 10px;
+      background: #eeeeee;
+      font-size: 14px;
+    }
+
+    /* נוגדיות צבעים */
+    .high-contrast {
+      background: #121212;
+      color: #e0e0e0;
+    }
+
+    .high-contrast header {
+      background-color: #ffffff;
+      color: #121212;
+    }
+
+    .high-contrast .card {
+      background: #333333;
+      color: #e0e0e0;
+    }
+
+    .high-contrast a {
+      color: #ffeb3b;
+    }
+
+    .high-contrast footer {
+      background: #333333;
+      color: #e0e0e0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>רשימת מקומות נגישים</h1>
+    <div class="nav-buttons">
+      <button onclick="location.href='home.html'">דף הבית</button>
+      <button onclick="location.href='index.html'">הוספת מקום</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <button onclick="increaseFontSize()">הגדל גופן</button>
+    <button onclick="decreaseFontSize()">הקטן גופן</button>
+    <button class="contrast-button" onclick="toggleContrast()">הפעל/י נוגדיות צבעים</button>
+  </div>
+
+  <main>
+    <div id="places-container" class="places-grid">טוען...</div>
+  </main>
+
+  <footer>
+    <div>&copy; 2025 מפת נגישות | כל הזכויות שמורות</div>
+  </footer>
+
+  <script>
+    async function loadPlaces() {
+      try {
+        const res = await fetch('/api/places');
+        if (!res.ok) throw new Error('בעיה בשליפת הנתונים מהשרת');
+
+        const places = await res.json();
+        const container = document.getElementById('places-container');
+        container.innerHTML = '';
+
+        if (places.length === 0) {
+          container.innerHTML = '<p>לא נמצאו מקומות.</p>';
+          return;
+        }
+
+        places.forEach(place => {
+          const acc = place.accessibility || {};
+          const el = document.createElement('div');
+          el.className = 'card';
+          el.innerHTML = `
+            <h3><a href="place.html?id=${place._id}">${place.name}</a></h3>
+            <p>קטגוריה: ${place.category}</p>
+            <p>נגישות:</p>
+            <ul>
+              <li>🦽 כיסא גלגלים: <span class="${acc.wheelchair ? 'check' : 'cross'}">${acc.wheelchair ? '✔️' : '❌'}</span></li>
+              <li>🧏 שפת סימנים: <span class="${acc.signLanguage ? 'check' : 'cross'}">${acc.signLanguage ? '✔️' : '❌'}</span></li>
+              <li>🔠 טקסט גדול: <span class="${acc.largeText ? 'check' : 'cross'}">${acc.largeText ? '✔️' : '❌'}</span></li>
+              <li>🚻 שירותים נגישים: <span class="${acc.accessibleToilet ? 'check' : 'cross'}">${acc.accessibleToilet ? '✔️' : '❌'}</span></li>
+              <li>🛗 מעלית נגישה: <span class="${acc.elevator ? 'check' : 'cross'}">${acc.elevator ? '✔️' : '❌'}</span></li>
+            </ul>
+          `;
+          container.appendChild(el);
+        });
+      } catch (err) {
+        console.error(err);
+        document.getElementById('places-container').innerText = 'שגיאה בטעינת המקומות.';
+      }
+    }
+
+    loadPlaces();
+
+    function toggleContrast() {
+      document.body.classList.toggle('high-contrast');
+    }
+
+    function increaseFontSize() {
+      document.body.style.fontSize = "18px"; // הגדלת גופן
+    }
+
+    function decreaseFontSize() {
+      document.body.style.fontSize = "14px"; // הקטנת גופן
+    }
+  </script>
+</body>
+</html>
